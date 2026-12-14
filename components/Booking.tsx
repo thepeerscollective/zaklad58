@@ -123,8 +123,8 @@ export default function Booking() {
         <span className="lb" style={{ color: 'var(--mustard)' }}>twój brelok</span>
         <div className="keyrow">{L ? <><Tag n={L.id} c={L.hex} dark={L.ink === '#151311'} /><span>{L.name}</span></> : <span className="ph0">jeszcze nie wybrano loftu</span>}</div>
         <dl>
-          <dt>Daty</dt><dd>{a ? `${fmt(a)}–${fmt(b)}${n ? `, ${n} ${n === 1 ? 'noc' : n < 5 ? 'noce' : 'nocy'}` : ''}` : '—'}</dd>
-          <dt>Goście</dt><dd>{ad || ki ? `${ad} dor.${ki ? ` + ${ki} dz.` : ''}` : '—'}{dog ? ` + ${dog === 1 ? 'pies' : '2 psy'}` : ''}</dd>
+          <dt>Daty</dt><dd>{a ? `${fmt(a)}–${fmt(b)}${n ? `, ${n} ${n === 1 ? 'noc' : n < 5 ? 'noce' : 'nocy'}` : ''}` : 'jeszcze nie'}</dd>
+          <dt>Goście</dt><dd>{ad || ki ? `${ad} dor.${ki ? ` + ${ki} dz.` : ''}` : 'jeszcze nie'}{dog ? ` + ${dog === 1 ? 'pies' : '2 psy'}` : ''}</dd>
           <dt>Noclegi</dt><dd>{zl(nightsCost)}</dd>
           {br && <><dt>Śniadania</dt><dd>{zl(brk)}</dd></>}
           {late && <><dt>Późny check-out</dt><dd>80 zł</dd></>}

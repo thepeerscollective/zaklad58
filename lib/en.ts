@@ -48,6 +48,7 @@ export const RULES: [RegExp, any][] = [
 ];
 
 export const DICT: Record<string, string> = {
+"jeszcze nie": "not yet",
 "Dzień przed przyjazdem dostaniesz SMS z kodem do bramy i numerem skrytki. Brelok w kolorze Twojego loftu czeka w środku, a playlista przyjdzie mailem.": "The day before you arrive, you’ll get a text with the gate code and your locker number. A key fob in your loft’s colour waits inside, and the playlist comes by email.",
 "lofty w fabryce radia": "lofts in a radio factory",
 "Sześć loftów w dawnej fabryce radia": "Six lofts in an old radio factory",
