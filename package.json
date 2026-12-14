@@ -2,11 +2,16 @@
   "name": "zaklad58",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "dev": "next dev", "build": "next build" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build"
+  },
   "dependencies": {
-    "@fontsource/dm-serif-display": "^5.2.0",
-    "@fontsource-variable/league-spartan": "^5.2.0",
-    "@fontsource-variable/outfit": "^5.2.0",
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@fontsource/big-shoulders-stencil-display": "^5.3.1",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/michroma": "^5.3.1",
+    "@fontsource/yellowtail": "^5.3.1",
     "next": "15.5.28",
     "react": "19.1.0",
     "react-dom": "19.1.0"

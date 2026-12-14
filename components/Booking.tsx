@@ -18,7 +18,7 @@ export default function Booking() {
   const [a, setA] = useState<number | null>(null);
   const [b, setB] = useState<number | null>(null);
   const [li, setLi] = useState<number | null>(null);
-  const [ad, setAd] = useState(2);
+  const [ad, setAd] = useState(0);
   const [ki, setKi] = useState(0);
   const [dog, setDog] = useState(0);
   const [br, setBr] = useState(false);
@@ -59,9 +59,10 @@ export default function Booking() {
   if (step === 'done' && L) return (
     <div className="step" style={{ textAlign: 'center', padding: 'clamp(24px,6vh,64px)' }}>
       <div style={{ transform: 'scale(1.8)', display: 'inline-block', margin: '20px 0 28px' }}><Tag n={L.id} c={L.hex} dark={L.ink === '#151311'} /></div>
-      <h2>Szuflada {L.id} jest Twoja.</h2>
-      <p className="lead" style={{ margin: '12px auto 0' }}>{fmt(a)}–{fmt(b)}, {n} {n === 1 ? 'noc' : 'noce'}. Dzień przed przyjazdem dostaniesz SMS z kodem do bramy i numerem skrytki, w której czeka brelok w kolorze {L.color.toLowerCase()}. Playlista loftu przyjdzie mailem.</p>
-      <p className="lb" style={{ marginTop: 20, color: 'var(--grey)' }}>Rezerwacja pokazowa · nic nie zostało pobrane</p>
+      <h2>{`Loft ${L.id} jest Twój`}</h2>
+      <p className="lead" style={{ margin: '12px auto 0' }}>{`${fmt(a)}–${fmt(b)}, ${n} ${n === 1 ? 'noc' : n < 5 ? 'noce' : 'nocy'}`}</p>
+      <p className="lead" style={{ margin: '8px auto 0' }}>Dzień przed przyjazdem dostaniesz SMS z kodem do bramy i numerem skrytki. Brelok w kolorze Twojego loftu czeka w środku, a playlista przyjdzie mailem.</p>
+      <p className="lb" style={{ marginTop: 20 }}>To rezerwacja pokazowa, nic nie zostało pobrane.</p>
     </div>
   );
 
@@ -71,7 +72,7 @@ export default function Booking() {
         {step === 'pick' ? (
           <>
             <div className="step">
-              <span className="lb o">1 · Daty</span>
+              <span className="lb">1. daty</span>
               <div className="cals">{months.map(m => {
                 const first = (m.getDay() + 6) % 7; const dim = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
                 return (
@@ -85,18 +86,18 @@ export default function Booking() {
                   </div>
                 );
               })}</div>
-              <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>{L ? `Przekreślone noce są zajęte w lofcie ${L.id}.` : 'Przekreślone noce są zajęte we wszystkich loftach.'} Kliknij przyjazd, potem wyjazd.</p>
+              <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>{L ? `Przekreślone noce są zajęte w lofcie ${L.id}.` : 'Przekreślone noce są zajęte we wszystkich loftach.'} Kliknij dzień przyjazdu, potem wyjazdu.</p>
             </div>
             <div className="step">
-              <span className="lb o">2 · Szuflada</span>
+              <span className="lb">2. loft</span>
               <div className="pick">{LOFTS.map((l, i) => { const ok = free(i) && fits(i); return (
                 <button key={l.id} aria-pressed={li === i} disabled={!ok} onClick={() => setLi(li === i ? null : i)} style={{ ['--c' as string]: l.hex, ['--ink2' as string]: l.ink } as React.CSSProperties}>
                   <b>{l.id}</b><small>{l.price} zł</small><small className="lb" style={{ fontSize: 9 }}>{!fits(i) ? `max ${l.guests} os.` : free(i) ? 'wolne' : 'zajęte'}</small>
                 </button>); })}</div>
             </div>
             <div className="step">
-              <span className="lb o">3 · Goście i dodatki</span>
-              <div className="cnt"><Cnt label="Dorośli" v={ad} set={setAd} min={1} /><Cnt label="Dzieci" v={ki} set={setKi} /><Cnt label="Pies" v={dog} set={setDog} max={2} /></div>
+              <span className="lb">3. goście i dodatki</span>
+              <div className="cnt"><Cnt label="Dorośli" v={ad} set={setAd} /><Cnt label="Dzieci" v={ki} set={setKi} /><Cnt label="Pies" v={dog} set={setDog} max={2} /></div>
               {dog > 0 && L && !L.dog && <p style={{ color: 'var(--brick)', fontSize: 14, marginTop: 8 }}>Loft {L.id} jest bez psa. Psy mile widziane w 01, 03, 04 i 06.</p>}
               <div className="ext">
                 <label><span><input type="checkbox" checked={br} onChange={e => setBr(e.target.checked)} /> Śniadanie z Palarni Fabrycznej</span><span className="muted">+ 45 zł / os. / dzień</span></label>
@@ -107,23 +108,23 @@ export default function Booking() {
           </>
         ) : (
           <form className="step" onSubmit={e => { e.preventDefault(); setStep('done'); }} style={{ display: 'grid', gap: 14 }}>
-            <span className="lb o">4 · Dane gościa</span>
+            <span className="lb">4. dane gościa</span>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <div className="field"><label htmlFor="bn">Imię i nazwisko</label><input id="bn" className="input" required autoComplete="name" /></div>
               <div className="field"><label htmlFor="bp">Telefon (na SMS z kodem)</label><input id="bp" className="input" type="tel" required autoComplete="tel" /></div>
             </div>
             <div className="field"><label htmlFor="be">E-mail</label><input id="be" className="input" type="email" required autoComplete="email" /></div>
             <div className="field"><label htmlFor="bm">Coś, o czym powinniśmy wiedzieć?</label><textarea id="bm" className="input" rows={3} placeholder="np. przyjeżdżamy po 23, urodziny, alergia na pierze" /></div>
-            <div className="row"><button type="button" className="btn b-ln" onClick={() => setStep('pick')}>← Wróć</button><button className="btn b-or" type="submit">Potwierdź rezerwację</button></div>
+            <div className="row"><button type="button" className="btn b-ln" onClick={() => setStep('pick')}>Wróć</button><button className="btn b-or" type="submit">Potwierdź rezerwację</button></div>
           </form>
         )}
       </div>
       <aside className="sum" aria-live="polite">
-        <span className="lb" style={{ color: 'var(--mustard)' }}>Twój brelok</span>
-        <div className="keyrow">{L ? <><Tag n={L.id} c={L.hex} dark={L.ink === '#151311'} /><span style={{ fontFamily: 'var(--serif)', fontSize: 22, lineHeight: 1.1 }}>{L.title}</span></> : <span style={{ fontFamily: 'var(--serif)', fontSize: 20, lineHeight: 1.1, opacity: .5, fontStyle: 'italic' }}>wybierz szufladę</span>}</div>
+        <span className="lb" style={{ color: 'var(--mustard)' }}>twój brelok</span>
+        <div className="keyrow">{L ? <><Tag n={L.id} c={L.hex} dark={L.ink === '#151311'} /><span>{L.name}</span></> : <span className="ph0">jeszcze nie wybrano loftu</span>}</div>
         <dl>
-          <dt>Daty</dt><dd>{a ? `${fmt(a)}–${fmt(b)}${n ? ` · ${n} ${n === 1 ? 'noc' : 'noce'}` : ''}` : '—'}</dd>
-          <dt>Goście</dt><dd>{ad} dor.{ki ? ` + ${ki} dz.` : ''}{dog ? ` + ${dog === 1 ? 'pies' : '2 psy'}` : ''}</dd>
+          <dt>Daty</dt><dd>{a ? `${fmt(a)}–${fmt(b)}${n ? `, ${n} ${n === 1 ? 'noc' : n < 5 ? 'noce' : 'nocy'}` : ''}` : '—'}</dd>
+          <dt>Goście</dt><dd>{ad || ki ? `${ad} dor.${ki ? ` + ${ki} dz.` : ''}` : '—'}{dog ? ` + ${dog === 1 ? 'pies' : '2 psy'}` : ''}</dd>
           <dt>Noclegi</dt><dd>{zl(nightsCost)}</dd>
           {br && <><dt>Śniadania</dt><dd>{zl(brk)}</dd></>}
           {late && <><dt>Późny check-out</dt><dd>80 zł</dd></>}
@@ -131,7 +132,7 @@ export default function Booking() {
           <dt>Rabat za rezerwację tutaj</dt><dd style={{ color: 'var(--mustard)' }}>− {zl(disc)}</dd>
         </dl>
         <p className="tot">{zl(total)}</p>
-        {step === 'pick' && <button className="btn b-or" style={{ marginTop: 16, width: '100%', justifyContent: 'center' }} disabled={!n || !L || (dog > 0 && !L.dog)} onClick={() => setStep('form')}>Dalej: dane gościa</button>}
+        {step === 'pick' && <><button className="btn b-or" disabled={!n || !L || ad < 1 || (dog > 0 && !L.dog)} onClick={() => setStep('form')}>Dalej: dane gościa</button>{(!n || !L || ad < 1) && <p className="mono" style={{ marginTop: 10, opacity: .7 }}>{`Brakuje: ${[!n && 'daty', !L && 'loft', ad < 1 && 'liczba dorosłych'].filter(Boolean).join(', ')}`}</p>}</>}
       </aside>
     </div>
   );

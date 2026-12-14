@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import { href } from '@/lib/base';
 import { LOFTS, loft } from '@/lib/data';
-import { Img, Tag } from '@/components/ui';
-import Drawers from '@/components/Drawers';
+import { Img } from '@/components/ui';
 import FloorPlan from '@/components/FloorPlan';
 
 export function generateStaticParams() { return LOFTS.map(l => ({ id: l.id })); }
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params; const l = loft(id); return { title: `Loft ${l.id} · ${l.title}`, description: l.desc };
+  const { id } = await params; const l = loft(id); return { title: `Loft ${l.id}, ${l.name}`, description: l.desc };
 }
+const os = (n: number) => `${n} ${n === 1 ? 'osoby' : 'osób'}`;
+const beds = (n: number) => `${n} ${n === 1 ? 'sypialnia' : n < 5 ? 'sypialnie' : 'sypialni'}`;
 
 export default async function Loft({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params; const l = loft(id);
@@ -18,45 +19,48 @@ export default async function Loft({ params }: { params: Promise<{ id: string }>
     <>
       <section className="lhero">
         <div className="wrap">
-          <div className="esu">
-            <div className="panel info" style={{ background: l.hex, color: l.ink }}>
-              <p className="lb" style={{ opacity: .85 }}><a href={href('/lofty/')}>Lofty</a>  /  No {l.id} · {l.color}</p>
-              <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}><span style={{ fontFamily: 'var(--label)', fontWeight: 800, fontSize: 'clamp(30px,6vh,52px)', lineHeight: 1 }}>{l.id}</span><h1>{l.title.split(' i ')[0]}{l.title.includes(' i ') ? <><br /><em style={{ color: 'inherit' }}>i {l.title.split(' i ').slice(1).join(' i ')}.</em></> : '.'}</h1></div>
-              <p className="lead" style={{ opacity: .92 }}>{l.desc}</p>
-              <div className="fx"><span><b>{l.m2} m²</b><small>metraż</small></span><span><b>{l.guests} os.</b><small>gości</small></span><span><b>{l.bedrooms}</b><small>{l.bedrooms === 1 ? 'sypialnia' : 'sypialnie'}</small></span><span><b>{l.dog ? 'tak' : 'nie'}</b><small>pies</small></span></div>
-              <div className="mini"><span><span className="lb" style={{ fontSize: 10, display: 'block', opacity: .8 }}>Od</span><b>{l.price} zł / noc</b></span><a className="btn b-mu" href={href(`/rezerwacja/?loft=${l.id}`)} style={{ marginLeft: 'auto' }}>Rezerwuj</a></div>
+          <div className="lhero-in" style={{ ['--c' as string]: l.hex, ['--k' as string]: l.ink } as React.CSSProperties}>
+            <div className="lpanel">
+              <p className="crumb"><a href={href('/lofty/')}>Lofty</a> / {`stacja ${l.freq} MHz`}</p>
+              <div>
+                <p className="big" aria-hidden>{l.id}</p>
+                <h1>{l.title}</h1>
+              </div>
+              <p className="lead">{l.desc}</p>
+              <p className="sp">{`${l.m2} m², ${beds(l.bedrooms)}, dla ${os(l.guests)}, ${l.dog ? 'z psem też' : 'bez zwierząt'}`}</p>
+              <div className="price"><b>{`od ${l.price} zł za noc`}</b><a className="btn b-bk" href={href(`/rezerwacja/?loft=${l.id}`)}>Zarezerwuj</a></div>
             </div>
-            <Img n={l.img} alt={l.title} front={l.hex} eager />
+            <Img n={l.img} alt={l.title} eager />
           </div>
         </div>
       </section>
 
-      <section className="sec" style={{ paddingBottom: 'clamp(20px,4vh,48px)' }}>
+      <section className="sec" style={{ paddingTop: 'clamp(28px,5vh,56px)' }}>
         <div className="wrap">
-          <div className="head"><div><span className="lb o">Zdjęcia</span><h2>Zajrzyj do środka.</h2></div><p className="muted">Piętro {l.floor} · okna: {l.windows}</p></div>
-          <div className="gal">{g.map((n, i) => <Img key={n + i} n={n} alt={i < l.gallery.length ? `${l.title}, zdjęcie ${i + 1}` : 'Inny loft w Zakładzie 58'} front={i % 2 ? 'var(--mustard)' : l.hex} />)}</div>
+          <div className="head"><h2>Zdjęcia</h2><p className="muted">{`Piętro ${l.floor}, okna: ${l.windows}`}</p></div>
+          <div className="gal">{g.map((n, i) => <Img key={n + i} n={n} alt={i < l.gallery.length ? `${l.title}, zdjęcie ${i + 1}` : 'Inny loft w Zakładzie 58'} />)}</div>
         </div>
       </section>
 
-      <section className="sec">
+      <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <div className="head"><div><span className="lb o">Co jest w szufladach</span><h2>Otwórz każdą.</h2></div><p className="muted" style={{ maxWidth: 380 }}>Najedź albo kliknij, żeby wysunąć szufladę.</p></div>
-          <Drawers items={l.drawers} hex={l.hex} ink={l.ink} />
+          <div className="head"><h2>Co jest w środku</h2></div>
+          <dl className="inside">{l.drawers.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
         </div>
       </section>
 
       <section className="sec" style={{ background: 'var(--paper)' }}>
         <div className="wrap plan">
-          <div><span className="lb o">Plan</span><h2 style={{ margin: '8px 0 14px' }}>Jak to jest ułożone.</h2><FloorPlan id={l.id} hex={l.hex} ink={l.ink} /></div>
-          <dl><dt>Piętro</dt><dd>{l.floor}</dd><dt>Okna</dt><dd>{l.windows}</dd><dt>Check-in</dt><dd>15:00, kod z breloka</dd><dt>Check-out</dt><dd>11:00</dd><dt>Parking</dt><dd>w podwórzu, 40 zł / doba</dd><dt>Płyta</dt><dd>{l.artist} · {l.album}</dd></dl>
+          <div><h2>Rzut</h2><FloorPlan id={l.id} hex={l.hex} ink={l.ink} /></div>
+          <dl><dt>Piętro</dt><dd>{l.floor}</dd><dt>Okna</dt><dd>{l.windows}</dd><dt>Przyjazd</dt><dd>od 15:00, kod z breloka</dd><dt>Wyjazd</dt><dd>do 11:00</dd><dt>Parking</dt><dd>w podwórzu, 40 zł za dobę</dd><dt>Płyta</dt><dd>{`${l.artist}, „${l.album}”`}</dd></dl>
         </div>
       </section>
 
       <section className="sec">
         <div className="wrap">
-          <div className="head"><div><span className="lb o">Inne szuflady</span><h2>Może ta?</h2></div></div>
+          <div className="head"><h2>Inne stacje</h2></div>
           <div className="others">{others.map(o => (
-            <a key={o.id} href={href(`/lofty/${o.id}/`)}><Img n={o.img} alt={o.title} front={o.hex} /><div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Tag n={o.id} c={o.hex} dark={o.ink === '#151311'} /><span><b style={{ fontFamily: 'var(--serif)', fontWeight: 400, fontSize: 18, display: 'block', lineHeight: 1.15 }}>{o.title}</b><span className="muted" style={{ fontSize: 13 }}>od {o.price} zł</span></span></div></a>
+            <a key={o.id} href={href(`/lofty/${o.id}/`)}><Img n={o.img} alt={o.title} /><span><b>{`${o.id} ${o.name}`}</b><span className="mono">{`${o.freq} MHz, od ${o.price} zł`}</span></span></a>
           ))}</div>
         </div>
       </section>

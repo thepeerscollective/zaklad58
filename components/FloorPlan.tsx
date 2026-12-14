@@ -140,7 +140,7 @@ function DoorG({ d }: { d: Door }) {
   return <g><rect x={d.x - T / 2 - 1} y={d.y} width={T + 2} height={L} fill={PAPER} /><line x1={d.x} y1={d.y} x2={d.x + s * L} y2={d.y} stroke={INK} strokeWidth={3} /><path d={`M${d.x} ${d.y + L} A${L} ${L} 0 0 ${s > 0 ? 0 : 1} ${d.x + s * L} ${d.y}`} fill="none" stroke={INK} strokeWidth={1.2} strokeDasharray="4 4" /></g>;
 }
 
-const lab = { fontFamily: 'League Spartan Variable, system-ui, sans-serif', fontWeight: 700, letterSpacing: 1.2 } as const;
+const lab = { fontFamily: 'Michroma, system-ui, sans-serif', fontWeight: 400, letterSpacing: 1.2 } as const;
 
 export default function FloorPlan({ id, hex, ink }: { id: string; hex: string; ink: string }) {
   const p = P[id]; if (!p) return null;
@@ -156,7 +156,7 @@ export default function FloorPlan({ id, hex, ink }: { id: string; hex: string; i
       {p.terrace && <g>
         <rect x={0} y={-p.terrace.h} width={p.W} height={p.terrace.h} fill={`url(#hatch${id})`} stroke={INK} strokeWidth={3} />
         <rect x={p.W / 2 - 110} y={-p.terrace.h / 2 - 26} width={220} height={52} fill={PAPER} />
-        <text x={p.W / 2} y={-p.terrace.h / 2 + 8} textAnchor="middle" fontSize={22} {...lab}>TARAS · {Math.round(p.W * p.terrace.h / 1e4)} M²</text>
+        <text x={p.W / 2} y={-p.terrace.h / 2 + 8} textAnchor="middle" fontSize={22} {...lab}>TARAS, {Math.round(p.W * p.terrace.h / 1e4)} M²</text>
         {p.terrace.items.map((it, i) => <Thing key={i} it={it} hex={hex} ink={ink} />)}
       </g>}
       <rect x={0} y={0} width={p.W} height={p.H} fill={PAPER} />
@@ -164,7 +164,7 @@ export default function FloorPlan({ id, hex, ink }: { id: string; hex: string; i
       {p.items.map((it, i) => <Thing key={i} it={it} hex={hex} ink={ink} />)}
       {p.mezz && <g>
         <rect x={0} y={p.mezz.y0} width={p.W} height={p.mezz.y1 - p.mezz.y0} fill="none" stroke={INK} strokeWidth={2.5} strokeDasharray="14 8" />
-        <text x={p.W - 20} y={p.mezz.y1 - 14} textAnchor="end" fontSize={17} {...lab} fill={INK}>ANTRESOLA · 2,1 M NAD PODŁOGĄ</text>
+        <text x={p.W - 20} y={p.mezz.y1 - 14} textAnchor="end" fontSize={17} {...lab} fill={INK}>ANTRESOLA 2,1 M NAD PODŁOGĄ</text>
         {p.mezz.items.map((it, i) => <Thing key={i} it={it} hex={hex} ink={ink} />)}
       </g>}
       {p.walls.map(([a, b, c, d], i) => <line key={i} x1={a} y1={b} x2={c} y2={d} stroke={INK} strokeWidth={TI} strokeLinecap="square" />)}
@@ -172,7 +172,7 @@ export default function FloorPlan({ id, hex, ink }: { id: string; hex: string; i
       {p.win.map(([a, b], i) => <g key={i}><rect x={a} y={-T / 2} width={b - a} height={T} fill={PAPER} /><line x1={a} x2={b} y1={-4} y2={-4} stroke={INK} strokeWidth={1.5} /><line x1={a} x2={b} y1={4} y2={4} stroke={INK} strokeWidth={1.5} /><line x1={a} x2={a} y1={-T / 2} y2={T / 2} stroke={INK} strokeWidth={2} /><line x1={b} x2={b} y1={-T / 2} y2={T / 2} stroke={INK} strokeWidth={2} /></g>)}
       {p.doors.map((d, i) => <DoorG key={i} d={d} />)}
       {p.doors.filter(d => d.entry).map((d, i) => <g key={i}><path d={`M${d.x + (d.len ?? 80) / 2} ${p.H + 60} l0 -34 m-9 12 l9 -12 l9 12`} fill="none" stroke={INK} strokeWidth={2.5} /><text x={d.x + (d.len ?? 80) / 2 + 16} y={p.H + 56} fontSize={15} {...lab}>WEJŚCIE Z KORYTARZA</text></g>)}
-      {p.rooms.map(r => <g key={r.name}><text x={r.lx} y={r.ly} textAnchor="middle" fontSize={19} {...lab} fill={INK}>{r.name.toUpperCase()}</text>{!r.noArea && <text x={r.lx} y={r.ly + 22} textAnchor="middle" fontSize={16} fontFamily="Outfit Variable, system-ui, sans-serif" fill={INK} opacity={.7}>{(r.w * r.h / 1e4).toFixed(1).replace('.', ',')} m²</text>}</g>)}
+      {p.rooms.map(r => <g key={r.name}><text x={r.lx} y={r.ly} textAnchor="middle" fontSize={19} {...lab} fill={INK}>{r.name.toUpperCase()}</text>{!r.noArea && <text x={r.lx} y={r.ly + 22} textAnchor="middle" fontSize={16} fontFamily="DM Mono, monospace" fill={INK} opacity={.7}>{(r.w * r.h / 1e4).toFixed(1).replace('.', ',')} m²</text>}</g>)}
       <text x={p.sigLabel[1]} y={p.sigLabel[2]} fontSize={17} {...lab} fill={sigTxt} style={{ fontStyle: 'italic' }}>● {p.sigLabel[0].toUpperCase()}</text>
       {/* street side */}
       <text x={p.W / 2} y={-T / 2 - (p.terrace ? p.terrace.h + 14 : 14)} textAnchor="middle" fontSize={14} {...lab} fill={INK} opacity={.6}>{p.terrace ? 'WIDOK NA KOMINY' : 'OKNA'}</text>
@@ -190,7 +190,7 @@ export default function FloorPlan({ id, hex, ink }: { id: string; hex: string; i
       <g transform={`translate(0 ${p.H + 90})`}>
         {[0, 1, 2].map(i => <rect key={i} x={i * 100} y={0} width={100} height={10} fill={i % 2 ? PAPER : INK} stroke={INK} strokeWidth={1.2} />)}
         {[0, 1, 2, 3].map(i => <text key={i} x={i * 100} y={-6} fontSize={13} {...lab} textAnchor="middle">{i}</text>)}
-        <text x={330} y={10} fontSize={13} {...lab}>M · SKALA 1:100 · RAZEM {total.toFixed(0)} M²</text>
+        <text x={330} y={10} fontSize={13} {...lab}>M, SKALA 1:100, RAZEM {total.toFixed(0)} M²</text>
       </g>
       <g transform={`translate(${p.W - 20} ${p.H + 88})`}><circle r={16} fill="none" stroke={INK} strokeWidth={1.5} /><path d="M0 -14 L7 8 L0 3 L-7 8 Z" fill={INK} /><text y={-22} textAnchor="middle" fontSize={13} {...lab}>N</text></g>
     </svg>
